@@ -198,12 +198,23 @@ You need two groups, because the map marker must stay loaded wherever V is.
 
 **Group 1: the vendor**
 
+Install the mod with parts 1 and 2 done before you start the game. World Builder can then show your own vendor on the spot.
+
 1. Spawn an **AI > AI Spot** where the vendor should stand. Pick a workspot from `base\workspots\common\ground`: `generic__` files fit normal bodies, and `big__` files fit big ones. `generic__stand_ground__stand_around__01` is a good start.
 2. Turn the spot to face the customer, and leave **Is Infinite** ticked. Set its **Node Ref** to `$/mod/#yourname_fruit_stand_spot`.
-3. Spawn an **AI > Community** in the same place, in the same group. Leave **Area Type** on **Streamable**. Set **CommunityID (NodeRef)** to `$/mod/#yourname_fruit_stand_community`.
-4. Add an entry. Name it `vendor`, and set its character record to `Character.yourname_fruit_stand`. Leave **Active On Start** ticked.
-5. Add a phase to the entry, named `default`. **Under Appearances, add the same look you used in the `.yaml`.** With an empty list, nobody spawns.
-6. Add a period to the phase. Set the hour to `Day` and the quantity to `1`, and add `$/mod/#yourname_fruit_stand_spot` as its spot. With only one period, the vendor is there day and night.
+3. Open the spot's **Previewing Options**. Set **NPC Record** to `Character.yourname_fruit_stand`, then set **NPC Appearance** to the look you used in the `.yaml`. Set the record first, because changing it resets the appearance.
+4. Spawn an **AI > Community** in the same place, in the same group. Leave **Area Type** on **Streamable**. Set **CommunityID (NodeRef)** to `$/mod/#yourname_fruit_stand_community`.
+5. Select the AI Spot again and press **Add To Community**. Choose your community, then `+ [Entry]`, `+ [Phase]` and `+ [Period]`. Leave **Marking** empty and **Link Type** on **NodeRef**, then press **Add To Community**.
+6. Select the community and rename what the button made: the entry from `entry_1` to `vendor`, and the phase from `phase_1` to `default`. Then check the rest:
+
+   | Field | Value |
+   | --- | --- |
+   | Character record | `Character.yourname_fruit_stand` |
+   | Active On Start | Ticked |
+   | Appearances | Your look from the `.yaml`. **With an empty list, nobody spawns.** |
+   | Hour | `Day`. With only one period, the vendor is there day and night. |
+   | Quantity | `1` |
+   | Spot | `$/mod/#yourname_fruit_stand_spot` |
 
 **Group 2: the map marker**
 
