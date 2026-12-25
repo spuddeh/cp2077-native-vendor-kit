@@ -1,0 +1,47 @@
+# Written by make_vendor.wscript. Run it again rather than editing this file.
+
+# Who the vendor is. The base is a vanilla shopkeeper: friendly, and never flees or fights.
+Character.yourname_fruit_stand:
+  $base: Character.wat_kab_junkshop_01
+  entityTemplatePath: base\characters\entities\service\service__vendor_wa.ent
+  appearanceName: vendors_wa_vendor_wa_01
+  displayName: LocKey#yourname-fruit-stand-name
+  fullDisplayName: LocKey#yourname-fruit-stand-name
+  vendorID: Vendors.yourname_fruit_stand
+
+# What the shop is and what it sells.
+Vendors.yourname_fruit_stand:
+  $base: Vendors.Foodshop
+  vendorType: VendorType.Food
+  localizedName: LocKey#yourname-fruit-stand-name
+  inGameTimeToRestock: 86400
+  itemStock:
+    - $type: gamedataVendorItem_Record
+      item: Items.money
+      quantity:
+        - $type: gamedataConstantStatModifier_Record
+          modifierType: Additive
+          statType: BaseStats.Quantity
+          value: 5000
+    - $type: gamedataVendorItem_Record
+      item: Items.GoodQualityFood1
+      quantity:
+        - $type: gamedataConstantStatModifier_Record
+          modifierType: Additive
+          statType: BaseStats.Quantity
+          value: 10
+    - $type: gamedataVendorItem_Record
+      item: Items.GoodQualityDrink3
+      quantity:
+        - $type: gamedataConstantStatModifier_Record
+          modifierType: Additive
+          statType: BaseStats.Quantity
+          value: 5
+    - $type: gamedataVendorItem_Record
+      item: Items.LowQualityFood21
+      quantity:
+        - $type: gamedataRandomStatModifier_Record
+          modifierType: Additive
+          statType: BaseStats.Quantity
+          min: 3
+          max: 8

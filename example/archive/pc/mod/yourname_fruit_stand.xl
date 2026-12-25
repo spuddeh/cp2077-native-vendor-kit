@@ -1,0 +1,15 @@
+streaming:
+  blocks:
+    - yourname_fruit_stand\all.streamingblock
+
+quest:
+  phases:
+    - path: yourname_fruit_stand\quest\vendor.questphase
+      parent: cyberpunk2077.quest
+
+localization:
+  onscreens:
+    en-us: yourname_fruit_stand\localization\en-us.json
+
+journal:
+  - yourname_fruit_stand\journal\map_pin.journal
