@@ -13,7 +13,7 @@ const VENDOR = {
 	name: "Fruit Stand",
 
 	// Where the vendor stands and which way they face. README step 2 prints this line for you.
-	position: { x: -1115.915, y: 1580.483, z: 2.558, yaw: -119.8 },
+	position: { x: -2514.801, y: -2348.777, z: 8.960, yaw: 30.0 },
 
 	// The body, and one look from that body's own list of appearances.
 	entity: "base\\characters\\entities\\service\\service__vendor_wa.ent",

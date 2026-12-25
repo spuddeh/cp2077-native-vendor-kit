@@ -125,4 +125,4 @@ Running the script again overwrites its files, including changes you made by han
 
 ## Example
 
-`example` holds the vendor from the settings the script comes with, ready to install as a mod. She stands on a pavement in Watson and sells fruit.
+`example` holds the vendor from the settings the script comes with, ready to install as a mod. She sells fruit from behind the front counter of the Juice Bar in West Wind Estate, Pacifica, facing the street. The bar is part of the [Juice](https://www.nexusmods.com/cyberpunk2077/mods/34245) mod, so install that too.
