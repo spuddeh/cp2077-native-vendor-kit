@@ -1,6 +1,6 @@
 // Native Vendor Kit: writes a complete vendor into the open WolvenKit project.
 // Requires WolvenKit 10 or newer (game 2.5 or newer). README.md is the guide.
-// @version 0.1.0
+// @version 0.2.0
 
 //////////////// Your vendor //////////////////
 
@@ -25,8 +25,23 @@ const VENDOR = {
 	// Armorsmith, Clothing, Food, Gunsmith, Junk, Kiosk, Market, Medical or TechJunk
 	type: "Food",
 
-	// Map icon: Bar, Clothes, Food, Guns, Junk, Meds or Tech. null for no map pin.
-	mapIcon: "Food",
+	// The words on the button that starts a trade. Write your own, or give a game line's id
+	// to use the game's text, which is already translated.
+	prompt: "What fruit do you have?",
+
+	// What V says, then what the vendor answers. Both are lines the game already recorded:
+	// copy them from LINES.md. null for silence.
+	playerLine: { id: "1864894420329713668", scene: "base\\open_world\\vendors\\watson\\kabuki\\wat_kab_foodshop_01\\wat_kab_foodshop_01.scene" },
+	vendorLine: { id: "1979357078392983552", scene: "base\\open_world\\vendors\\watson\\northside\\wat_nid_foodshop_02\\wat_nid_foodshop_02.scene" },
+
+	// The map marker. null for no marker.
+	// icon: Bar, BlackMarket, Clothes, Food, Guns, Junk, Meds or Tech.
+	// title and description: your own words, or null to keep the game's words for that icon.
+	mapMarker: {
+		icon: "Food",
+		title: "Juice Bar Fruit Stand",
+		description: "Fresh fruit, sold at the front counter.",
+	},
 
 	// Eddies the vendor has to spend, and whether they buy from V at all.
 	money: 5000,
@@ -48,7 +63,22 @@ const VENDOR = {
 import * as Logger from 'Logger.wscript';
 
 const TYPES = ["Armorsmith", "Clothing", "Food", "Gunsmith", "Junk", "Kiosk", "Market", "Medical", "TechJunk"]
-const ICONS = ["Bar", "Clothes", "Food", "Guns", "Junk", "Meds", "Tech"]
+const ICONS = {
+	Bar: "ServicePointBarVariant",
+	BlackMarket: "Zzz14_ServicePointBlackMarketVariant",
+	Clothes: "ServicePointClothesVariant",
+	Food: "ServicePointFoodVariant",
+	Guns: "ServicePointGunsVariant",
+	Junk: "ServicePointJunkVariant",
+	Meds: "ServicePointMedsVariant",
+	Tech: "ServicePointTechVariant",
+}
+
+// Ids inside the trade scene template.
+const VENDOR_ACTOR = 0
+const PLAYER_ACTOR = 1
+const SHOP_NODE = 8
+const LINE_GAP = 200
 const ENTRY = "vendor"
 const PHASE = "default"
 const START = "start"
@@ -98,14 +128,19 @@ const toFile = (rootChunk) => wkit.JsonToCR2W(JSON.stringify({
 	Data: { Version: 195, BuildVersion: 0, RootChunk: resolveHandles(rootChunk), EmbeddedFiles: [] },
 }))
 
-// A node's id in the world is the FNV1a64 hash of its NodeRef without the # signs.
-const hashNodeRef = (ref) => {
+const fnv1a64 = (text) => {
 	let hash = 0xcbf29ce484222325n
-	for (const char of ref.replace(/#/g, "")) {
+	for (const char of text) {
 		hash = BigInt.asUintN(64, (hash ^ BigInt(char.charCodeAt(0))) * 0x100000001b3n)
 	}
 	return hash.toString()
 }
+
+// An id for something this script makes up, kept inside the range the game's own ids use.
+const newId = (text) => BigInt.asUintN(62, BigInt(fnv1a64(text))).toString()
+
+// A node's id in the world is the hash of its NodeRef without the # signs.
+const hashNodeRef = (ref) => fnv1a64(ref.replace(/#/g, ""))
 
 const rotation = (yaw) => {
 	const half = yaw * Math.PI / 360
@@ -258,7 +293,7 @@ const registrySector = (v) => {
 			}],
 		},
 	}]
-	if (v.mapIcon) {
+	if (v.mapMarker) {
 		nodes.push({
 			ref: v.refs.pin, named: true, flags: LOGIC_FLAGS,
 			position: v.position, orientation: rotation(v.position.yaw), ...STREAMING,
@@ -295,14 +330,84 @@ const blockFile = (v) => {
 
 // Quest files
 
-const sceneFile = (v) => toFile(JSON.parse(SCENE
-	.replaceAll("%COMMUNITY%", v.refs.community)
-	.replaceAll("%ENTRY%", ENTRY)
-	.replaceAll("%VENDOR%", v.records.vendor)
-	.replaceAll("%START%", START), (key, value) => {
-	// The template's own handles become Handle objects, so they are numbered with the rest.
-	return value !== null && typeof value === "object" && "HandleId" in value ? handle(value.Data) : value
-}))
+const sceneFile = (v) => {
+	const scene = JSON.parse(SCENE
+		.replaceAll("%COMMUNITY%", v.refs.community)
+		.replaceAll("%ENTRY%", ENTRY)
+		.replaceAll("%VENDOR%", v.records.vendor)
+		.replaceAll("%START%", START), (key, value) => {
+		// The template's own handles become Handle objects, so they are numbered with the rest.
+		return value !== null && typeof value === "object" && "HandleId" in value ? handle(value.Data) : value
+	})
+	const locstring = (id) => ({ $type: "scnlocLocstringId", ruid: id })
+
+	scene.screenplayStore.options[0].locstringId = locstring(v.promptId)
+	if (v.ownPrompt) {
+		scene.locStore.vdEntries.push({
+			$type: "scnlocLocStoreEmbeddedVariantDescriptorEntry",
+			localeId: "en_us",
+			locstringId: locstring(v.promptId),
+			signature: { $type: "scnlocSignature", val: "3" },
+			variantId: { $type: "scnlocVariantId", ruid: newId(v.id + "_prompt_variant") },
+			vpeIndex: scene.locStore.vpEntries.length,
+		})
+		scene.locStore.vpEntries.push({
+			$type: "scnlocLocStoreEmbeddedVariantPayloadEntry",
+			content: v.prompt,
+			variantId: { $type: "scnlocVariantId", ruid: newId(v.id + "_prompt_variant") },
+		})
+	}
+
+	// V speaks first, then the vendor, then the shop opens.
+	const spoken = [
+		{ line: v.voices.player, speaker: PLAYER_ACTOR, addressee: VENDOR_ACTOR, item: 1 },
+		{ line: v.voices.vendor, speaker: VENDOR_ACTOR, addressee: PLAYER_ACTOR, item: 257 },
+	].filter((entry) => entry.line)
+	const graph = scene.sceneGraph.data
+	const choice = graph.graph.find((node) => node.data.$type === "scnChoiceNode").data
+	const talk = graph.graph.find((node) => node.data.$type === "scnSectionNode").data
+	let time = 0
+	talk.events = spoken.map((entry) => {
+		const event = handle({
+			$type: "scnDialogLineEvent",
+			additionalSpeakers: { $type: "scnAdditionalSpeakers", role: "Full" },
+			duration: entry.line.duration,
+			id: { $type: "scnSceneEventId", id: newId(v.id + "_line_" + entry.item) },
+			screenplayLineId: { $type: "scnscreenplayItemId", id: entry.item },
+			startTime: time,
+			visualStyle: "regular",
+			voParams: { $type: "scnDialogLineVoParams", voContext: "Vo_Context_Quest", voExpression: "Vo_Expression_Spoken" },
+		})
+		time += entry.line.duration + LINE_GAP
+		return event
+	})
+	talk.sectionDuration.stu = time
+	scene.screenplayStore.lines = spoken.map((entry) => ({
+		$type: "scnscreenplayDialogLine",
+		addressee: { $type: "scnActorId", id: entry.addressee },
+		femaleLipsyncAnimationName: cname(entry.line.femaleAnimation),
+		itemId: { $type: "scnscreenplayItemId", id: entry.item },
+		locstringId: locstring(entry.line.id),
+		maleLipsyncAnimationName: cname(entry.line.maleAnimation),
+		speaker: { $type: "scnActorId", id: entry.speaker },
+		usage: { $type: "scnscreenplayLineUsage", playerGenderMask: { $type: "scnGenderMask", mask: 3 } },
+	}))
+	if (spoken.length === 0) {
+		// Nobody speaks: the button opens the shop directly.
+		choice.outputSockets[0].destinations = [{
+			$type: "scnInputSocketId",
+			isockStamp: { $type: "scnInputSocketStamp", name: 0, ordinal: 1 },
+			nodeId: { $type: "scnNodeId", id: SHOP_NODE },
+		}]
+		graph.graph = graph.graph.filter((node) => node.data !== talk)
+	}
+	if (v.voices.vendor) {
+		const actor = scene.actors[0]
+		actor.voicetagId.id = v.voices.vendor.voicetag
+		scene.resouresReferences.lipsyncAnimSets[actor.lipsyncAnimSet.id].asyncRefLipsyncAnimSet = resource(v.voices.vendor.lipsync)
+	}
+	return toFile(scene)
+}
 
 // When the game loads: start the trade scene and switch the map pin on.
 const phaseFile = (v) => {
@@ -329,7 +434,7 @@ const phaseFile = (v) => {
 			sockets: [cut(), sceneStart],
 		}),
 	]
-	if (v.mapIcon) {
+	if (v.mapMarker) {
 		const active = socket("Active", "Input")
 		connect(begin, active)
 		nodes.push(handle({
@@ -365,7 +470,7 @@ const journalFile = (v) => {
 			slotName: cname("UI_Interaction"),
 			slotOffset: { $type: "Vector3", X: 0, Y: 0, Z: 0.5 },
 			staticMappinDef: tdbid("Mappins.StaticPointOfInterestMappinDefinition"),
-			typedVariant: handle({ $type: "gamemappinsCommonVariant", variant: "ServicePoint" + v.mapIcon + "Variant" }),
+			typedVariant: handle({ $type: "gamemappinsCommonVariant", variant: ICONS[v.mapMarker.icon] }),
 		},
 		offset: { $type: "Vector3", X: 0, Y: 0, Z: 2 },
 		staticNodeRef: nodeRef(v.refs.pin),
@@ -375,18 +480,50 @@ const journalFile = (v) => {
 	return toFile({ $type: "gameJournalResource", entry: handle({ $type: "gameJournalRootFolderEntry", id: "", entries: [folder] }) })
 }
 
-const textFile = (v) => toFile({
-	$type: "JsonResource",
-	root: handle({
-		$type: "localizationPersistenceOnScreenEntries",
-		entries: [{
-			$type: "localizationPersistenceOnScreenEntry",
-			femaleVariant: v.name,
-			maleVariant: "",
-			primaryKey: "0",
-			secondaryKey: v.nameKey,
-		}],
-	}),
+const jsonFile = (root) => toFile({ $type: "JsonResource", root: handle(root) })
+
+const textFile = (v) => jsonFile({
+	$type: "localizationPersistenceOnScreenEntries",
+	entries: Object.values(v.texts).filter((text) => text.value).map((text) => ({
+		$type: "localizationPersistenceOnScreenEntry",
+		femaleVariant: text.value,
+		maleVariant: "",
+		primaryKey: "0",
+		secondaryKey: text.key,
+	})),
+})
+
+// The game keeps scene text apart from menu text: a map that names a file, and the file with the lines.
+const subtitleMapFile = (v) => jsonFile({
+	$type: "localizationPersistenceSubtitleMap",
+	entries: [{
+		$type: "localizationPersistenceSubtitleMapEntry",
+		subtitleFile: resource(v.files.subtitles),
+		subtitleGroup: cname("open_world"),
+	}],
+})
+
+const subtitleFile = (v) => jsonFile({
+	$type: "localizationPersistenceSubtitleEntries",
+	entries: [{
+		$type: "localizationPersistenceSubtitleEntry",
+		femaleVariant: v.prompt,
+		maleVariant: v.prompt,
+		stringId: v.promptId,
+	}],
+})
+
+// Moves the vendor's mouth: which animation file goes with their voice in this scene.
+const lipmapFile = (v) => toFile({
+	$type: "animLipsyncMapping",
+	languageCodeName: cname("en-us"),
+	sceneEntries: [{
+		$type: "animLipsyncMappingSceneEntry",
+		actorVoiceTags: [v.voices.vendor.voicetag],
+		animSets: [resource(v.voices.vendor.lipsync)],
+	}],
+	scenePaths: [fnv1a64(v.files.scene)],
+	scenePreviewPaths: [fnv1a64(v.files.scene + "preview")],
 })
 
 // Text files
@@ -415,15 +552,15 @@ const tweakFile = (v) => {
 		"  $base: Character.wat_kab_junkshop_01",
 		"  entityTemplatePath: " + v.entity,
 		"  appearanceName: " + v.appearance,
-		"  displayName: LocKey#" + v.nameKey,
-		"  fullDisplayName: LocKey#" + v.nameKey,
+		"  displayName: LocKey#" + v.texts.name.key,
+		"  fullDisplayName: LocKey#" + v.texts.name.key,
 		"  vendorID: " + v.records.vendor,
 		"",
 		"# What the shop is and what it sells.",
 		v.records.vendor + ":",
 		"  $base: Vendors.Foodshop",
 		"  vendorType: VendorType." + v.type,
-		"  localizedName: LocKey#" + v.nameKey,
+		"  localizedName: LocKey#" + v.texts.name.key,
 		"  inGameTimeToRestock: " + v.restockHours * 3600,
 		...(v.buysFromPlayer ? [] : ["  customerInverseFilterTags: [NoSell]"]),
 		"  itemStock:",
@@ -446,16 +583,99 @@ const xlFile = (v) => [
 	"localization:",
 	"  onscreens:",
 	"    en-us: " + v.files.text,
-	...(v.mapIcon ? ["", "journal:", "  - " + v.files.journal] : []),
+	...(v.ownPrompt ? ["  subtitles:", "    en-us: " + v.files.subtitleMap] : []),
+	...(v.voices.vendor ? ["  lipmaps:", "    en-us: " + v.files.lipmap] : []),
+	...(v.mapMarker ? ["", "journal:", "  - " + v.files.journal] : []),
 	"",
 ].join("\n")
 
-// Checks: each of these mistakes makes a vendor that silently does not work.
+// The game titles a shop's marker by its icon, so own words need a script.
+const markerScript = (v) => [
+	"// Written by make_vendor.wscript. Run it again rather than editing this file.",
+	"",
+	"module " + v.id,
+	"",
+	"// The map's tooltip takes its words from the icon. This replaces them for this vendor's marker only.",
+	"@wrapMethod(WorldMapTooltipController)",
+	"public func SetData(const data: script_ref<WorldMapTooltipData>, menu: ref<WorldMapMenuGameController>) -> Void {",
+	"  wrappedMethod(data, menu);",
+	"  let entry: wref<JournalEntry> = Deref(data).journalEntry;",
+	'  if !IsDefined(entry) || NotEquals(entry.GetId(), "' + v.id + '") {',
+	"    return;",
+	"  }",
+	...(v.texts.title.value ? ['  inkTextRef.SetText(this.m_titleText, GetLocalizedTextByKey(n"' + v.texts.title.key + '"));'] : []),
+	...(v.texts.description.value ? [
+		'  inkTextRef.SetText(this.m_descText, GetLocalizedTextByKey(n"' + v.texts.description.key + '"));',
+		"  inkWidgetRef.SetVisible(this.m_descText, true);",
+		"  inkWidgetRef.SetVisible(this.m_lineBreak, true);",
+	] : []),
+	"}",
+	"",
+].join("\n")
+
+// Lines
 
 const readGameFile = (path) => {
 	const file = wkit.GetFileFromArchive(path, OpenAs.GameFile)
 	return file ? JSON.parse(wkit.GameFileToJson(file)) : null
 }
+
+// Everything the trade scene needs to replay a recorded line, read from the scene it was recorded for.
+const findLine = (setting, wanted, errors) => {
+	const problem = (text) => {
+		errors.push(wanted + "Line: " + text)
+		return null
+	}
+	if (setting === null) {
+		return null
+	}
+	if (typeof setting?.id !== "string" || typeof setting?.scene !== "string") {
+		return problem('needs { id: "...", scene: "..." }, both in quotes, or null')
+	}
+	const file = readGameFile(setting.scene)
+	if (!file) {
+		return problem("no such scene in the game: " + setting.scene)
+	}
+	const scene = file.Data.RootChunk
+	const line = scene.screenplayStore.lines.find((entry) => entry.locstringId.ruid === setting.id)
+	if (!line) {
+		return problem(setting.id + " is not in " + setting.scene)
+	}
+	const isPlayer = scene.playerActors.some((actor) => actor.actorId.id === line.speaker.id)
+	if (isPlayer !== (wanted === "player")) {
+		return problem(setting.id + (isPlayer ? " is spoken by V, not by a vendor" : " is not spoken by V"))
+	}
+	let duration = 0
+	const measure = (value) => {
+		if (value === null || typeof value !== "object") {
+			return
+		}
+		if (value.$type === "scnDialogLineEvent" && value.screenplayLineId.id === line.itemId.id) {
+			duration = Math.max(duration, value.duration)
+		}
+		Object.values(value).forEach(measure)
+	}
+	measure(scene.sceneGraph)
+	if (duration === 0) {
+		return problem(setting.id + " is in that scene but never played there, so its length is unknown. Pick another line")
+	}
+	const result = {
+		id: setting.id,
+		duration: duration,
+		femaleAnimation: line.femaleLipsyncAnimationName.$value,
+		maleAnimation: line.maleLipsyncAnimationName.$value,
+	}
+	if (isPlayer) {
+		return result
+	}
+	const voicetag = scene.actors.find((actor) => actor.actorId.id === line.speaker.id).voicetagId.id
+	const lipmap = readGameFile("base\\localization\\en-us.lipmap").Data.RootChunk
+	const entry = lipmap.sceneEntries[lipmap.scenePaths.indexOf(fnv1a64(setting.scene))]
+	const lipsync = entry?.animSets[entry.actorVoiceTags.indexOf(voicetag)]?.DepotPath.$value
+	return lipsync ? { ...result, voicetag, lipsync } : problem(setting.id + " has no mouth animation. Pick another line")
+}
+
+// Checks: each of these mistakes makes a vendor that silently does not work.
 
 const check = (v) => {
 	const errors = []
@@ -475,8 +695,19 @@ const check = (v) => {
 	if (!TYPES.includes(v.type)) {
 		errors.push('type "' + v.type + '" is not one of: ' + TYPES.join(", "))
 	}
-	if (v.mapIcon !== null && !ICONS.includes(v.mapIcon)) {
-		errors.push('mapIcon "' + v.mapIcon + '" is not null or one of: ' + ICONS.join(", "))
+	const isText = (value) => typeof value === "string" && value.trim() !== ""
+	if (!isText(v.prompt)) {
+		errors.push("prompt is empty")
+	}
+	if (v.mapMarker !== null) {
+		if (!Object.keys(ICONS).includes(v.mapMarker?.icon)) {
+			errors.push('mapMarker icon "' + v.mapMarker?.icon + '" is not one of: ' + Object.keys(ICONS).join(", "))
+		}
+		for (const key of ["title", "description"]) {
+			if (v.mapMarker?.[key] !== null && !isText(v.mapMarker?.[key])) {
+				errors.push("mapMarker " + key + " needs your own words, or null")
+			}
+		}
 	}
 	if (!isCount(v.money)) {
 		errors.push("money must be a whole number, 0 or more")
@@ -524,6 +755,10 @@ const check = (v) => {
 
 const run = (settings) => {
 	const { errors, warnings } = check(settings)
+	const voices = {
+		player: findLine(settings.playerLine, "player", errors),
+		vendor: findLine(settings.vendorLine, "vendor", errors),
+	}
 	warnings.forEach((text) => Logger.Warning(text))
 	if (errors.length > 0) {
 		errors.forEach((text) => Logger.Error(text))
@@ -532,9 +767,18 @@ const run = (settings) => {
 	}
 
 	const id = settings.id
+	const key = id.replaceAll("_", "-")
+	const ownPrompt = !/^\d{15,20}$/.test(settings.prompt)
 	const v = {
 		...settings,
-		nameKey: id.replaceAll("_", "-") + "-name",
+		voices: voices,
+		ownPrompt: ownPrompt,
+		promptId: ownPrompt ? newId(id + "_prompt") : settings.prompt,
+		texts: {
+			name: { key: key + "-name", value: settings.name },
+			title: { key: key + "-marker-title", value: settings.mapMarker?.title },
+			description: { key: key + "-marker-description", value: settings.mapMarker?.description },
+		},
 		records: { character: "Character." + id, vendor: "Vendors." + id },
 		refs: {
 			community: "$/mod/#" + id + "_community",
@@ -550,6 +794,9 @@ const run = (settings) => {
 			scene: id + "\\quest\\trade.scene",
 			journal: id + "\\journal\\map_pin.journal",
 			text: id + "\\localization\\en-us.json",
+			subtitleMap: id + "\\localization\\subtitles.json",
+			subtitles: id + "\\localization\\trade_lines.json",
+			lipmap: id + "\\localization\\en-us.lipmap",
 		},
 	}
 
@@ -560,14 +807,23 @@ const run = (settings) => {
 		[v.files.phase]: phaseFile(v),
 		[v.files.scene]: sceneFile(v),
 		[v.files.text]: textFile(v),
-		...(v.mapIcon ? { [v.files.journal]: journalFile(v) } : {}),
+		...(v.mapMarker ? { [v.files.journal]: journalFile(v) } : {}),
+		...(ownPrompt ? { [v.files.subtitleMap]: subtitleMapFile(v), [v.files.subtitles]: subtitleFile(v) } : {}),
+		...(voices.vendor ? { [v.files.lipmap]: lipmapFile(v) } : {}),
 	}
 	for (const [path, file] of Object.entries(files)) {
 		wkit.SaveToProject(path, file)
 	}
-	wkit.SaveToResources("r6\\tweaks\\" + id + "\\" + id + ".yaml", tweakFile(v))
-	wkit.SaveToResources("archive\\pc\\mod\\" + id + ".xl", xlFile(v))
-	Logger.Success(v.name + ": " + (Object.keys(files).length + 2) + " files written. Pack the project and install it.")
+	const textFiles = {
+		["r6\\tweaks\\" + id + "\\" + id + ".yaml"]: tweakFile(v),
+		["archive\\pc\\mod\\" + id + ".xl"]: xlFile(v),
+		...(v.texts.title.value || v.texts.description.value ? { ["r6\\scripts\\" + id + "\\" + id + ".reds"]: markerScript(v) } : {}),
+	}
+	for (const [path, text] of Object.entries(textFiles)) {
+		wkit.SaveToResources(path, text)
+	}
+	const count = Object.keys(files).length + Object.keys(textFiles).length
+	Logger.Success(v.name + ": " + count + " files written. Pack the project and install it.")
 }
 
 // The trade scene: V walks up, "What're you selling?" shows, V says their line and the shop opens.

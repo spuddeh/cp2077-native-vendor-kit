@@ -10,6 +10,10 @@ quest:
 localization:
   onscreens:
     en-us: yourname_fruit_stand\localization\en-us.json
+  subtitles:
+    en-us: yourname_fruit_stand\localization\subtitles.json
+  lipmaps:
+    en-us: yourname_fruit_stand\localization\en-us.lipmap
 
 journal:
   - yourname_fruit_stand\journal\map_pin.journal

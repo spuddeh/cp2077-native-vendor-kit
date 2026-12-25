@@ -2,12 +2,14 @@
 
 Add a working vendor to Cyberpunk 2077 without a vendor framework. You fill in one settings block, run one WolvenKit script, and it writes every file the vendor needs.
 
-The vendor it makes stands where you choose, shows a trade prompt, opens the normal shop screen, buys and sells, restocks, and has a map pin.
+The vendor it makes stands where you choose, shows a trade prompt, opens the normal shop screen, buys and sells, restocks, and has a map marker. You choose what V and the vendor say, and what the marker is called.
+
+To build one by hand instead, follow [MANUAL.md](MANUAL.md).
 
 ## What you need
 
 - **To make one:** WolvenKit 10 or newer, and Cyber Engine Tweaks to read a position in game.
-- **To play with one:** game 2.5 or newer, [ArchiveXL](https://www.nexusmods.com/cyberpunk2077/mods/4198) and [TweakXL](https://www.nexusmods.com/cyberpunk2077/mods/4197).
+- **To play with one:** game 2.5 or newer, [ArchiveXL](https://www.nexusmods.com/cyberpunk2077/mods/4198) and [TweakXL](https://www.nexusmods.com/cyberpunk2077/mods/4197). A map marker with its own title or description also needs [redscript](https://www.nexusmods.com/cyberpunk2077/mods/1511).
 
 ## Make a vendor
 
@@ -21,7 +23,7 @@ The vendor it makes stands where you choose, shows a trade prompt, opens the nor
 
 3. **Fill in the settings** at the top of the script. Paste the printed line over `position`. Give `id` a name nobody else will use, starting with your own.
 
-4. **Run the script.** The log ends with `9 files written`. If it lists errors instead, nothing was written: fix those lines and run it again.
+4. **Run the script.** The log ends with `files written`. If it lists errors instead, nothing was written: fix those lines and run it again.
 
 5. **Build > Install**, then load a save and walk up to your vendor.
 
@@ -37,7 +39,10 @@ For a second vendor, change `id` and the rest, then run it again. Each `id` gets
 | `entity`, `appearance` | The body, and one look from that body's own list. |
 | `workspot` | The animation they play while waiting. |
 | `type` | The kind of shop. |
-| `mapIcon` | The map icon, or `null` for no pin. |
+| `prompt` | The words on the button that opens the shop. |
+| `playerLine` | What V says, or `null` for silence. |
+| `vendorLine` | What the vendor answers, or `null` for silence. |
+| `mapMarker` | The map icon, title and description, or `null` for no marker. |
 | `money` | Eddies they have to spend on V's items. |
 | `buysFromPlayer` | `false` makes a shop that only sells. |
 | `restockHours` | In-game hours before the shelf refills. |
@@ -55,6 +60,12 @@ To see a body's looks, type any wrong name in `appearance` and run the script. T
 - `generic__stand_ground__stand_around__01`
 - `generic__stand_ground_arms_crossed__stand_around__02`
 - `big__stand_ground__stand_around__02`
+
+**Picking the lines.** [LINES.md](LINES.md) has 60 recorded lines ready to copy, and shows how to use any other line in the game. The two lines play one after the other, then the shop opens. With both set to `null`, the shop opens straight away.
+
+**Writing the prompt.** Your own words show the same in every language. To use the game's own translated text, put a game line's id there instead: `"1865109678755434496"` is "What're you selling?".
+
+**Customising the map marker.** `icon` is one of `Bar`, `BlackMarket`, `Clothes`, `Food`, `Guns`, `Junk`, `Meds` or `Tech`. `title` and `description` are your own words for the map's tooltip. Set both to `null` to keep the game's words, and players will not need redscript.
 
 **In the settings, write every `\` in a path twice**, as the examples do.
 
@@ -87,42 +98,34 @@ A vendor is three things joined together: **a person, a shop and a conversation*
 | --- | --- | --- |
 | Person | `r6\tweaks\<id>\<id>.yaml` | The `Character` record. Its `vendorID` is what makes this NPC a shopkeeper. |
 | Shop | same file | The `Vendors` record: type, money, restock time and stock. |
-| Conversation | `quest\trade.scene` | Shows the prompt, plays V's line and opens the shop screen. |
+| Conversation | `quest\trade.scene` | Shows the prompt, plays the lines and opens the shop screen. |
 | Starter | `quest\vendor.questphase` | Starts the scene and switches the map pin on. |
 | Place | `sectors\place.streamingsector` | The community that spawns the person, and the spot they stand on. |
 | Registry | `sectors\always_loaded.streamingsector` | Tells that community who to spawn. Also holds the pin's marker. |
 | Block | `all.streamingblock` | Lists the two sectors, so the game loads them. |
 | Map pin | `journal\map_pin.journal` | The icon on the map. |
-| Name | `localization\en-us.json` | The name players see. |
+| Words | `localization\en-us.json` | The vendor's name, and the marker's title and description. |
+| Prompt | `localization\subtitles.json`, `trade_lines.json` | Your own prompt text. Not written when the prompt is a game line. |
+| Mouth | `localization\en-us.lipmap` | Moves the vendor's mouth. Only written when the vendor speaks. |
+| Marker words | `r6\scripts\<id>\<id>.reds` | Puts your title and description on the marker. Only written when you set one. |
 | Loader | `archive\pc\mod\<id>.xl` | Tells ArchiveXL about the files above. |
-
-### If you build or edit one by hand
-
-These break a vendor with no error message:
-
-- **A `Vendors` record needs a `vendorType`.** Without one the shop opens empty.
-- **The community's appearance list needs a look in it.** With an empty list nobody spawns, even if the `Character` record names one.
-- **The community and its entry must match everywhere.** The scene names them in three places (the actor, the performer list and the shop panel) and the journal names them once.
-- **Do not strip the scene's lipsync sets, performer list or voice tags.** The game crashes when V speaks.
-- **`NoSell` is what stops a shop buying.** Removing the vendor's money does not: they spend what V just paid them.
 
 ## Going further
 
 **Unlock an item later.** Add `generationPrereqs` to that item in the yaml. The item stays hidden until every condition passes. Vanilla ripperdocs do this with records such as `LootPrereqs.RareCWLevelAvailabilityAtVendor`.
 
-**Change the prompt or V's line.** Both are line ids in `trade.scene`, under `screenplayStore`. The prompt is `1865109678755434496` ("What're you selling?") and V's line is `1865109678788988928`.
-
 **Dress the stall.** Build the props in World Builder as a separate export. The vendor does not need to be part of it.
 
-Running the script again overwrites its files, including changes you made by hand.
+Running the script again overwrites its files, including changes you made by hand. It never deletes files. If you turn off the marker, the vendor's line or your own prompt, delete the vendor's folders from the project first.
 
 ## Not covered
 
 - **Ripperdocs.** Their cyberware screen and chair need more than this kit writes.
 - **Vending machines and drop points.** They are devices, not people, and work differently.
 - **A vendor who appears or leaves during a quest.** The script's vendor is always there.
-- **A vendor who speaks.** V says a line and the vendor does not answer.
+- **A new voice.** The lines come from the game's own recordings.
+- **A new icon picture.** The marker uses the game's own shop icons.
 
 ## Example
 
-`example` holds the vendor from the settings the script comes with, ready to install as a mod. She sells fruit from behind the front counter of the Juice Bar in West Wind Estate, Pacifica, facing the street. The bar is part of the [Juice](https://www.nexusmods.com/cyberpunk2077/mods/34245) mod, so install that too.
+`example` holds the vendor from the settings the script comes with, ready to install as a mod. She sells fruit from behind the front counter of the Juice Bar in West Wind Estate, Pacifica, facing the street. The bar is part of the [Juice](https://www.nexusmods.com/cyberpunk2077/mods/34245) mod, so install that too. Her marker has its own words, so the example also needs redscript.
