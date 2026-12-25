@@ -198,7 +198,7 @@ You need two groups, because the map marker must stay loaded wherever V is.
 
 **Group 1: the vendor**
 
-Install the mod with parts 1 and 2 done before you start the game. World Builder can then show your own vendor on the spot.
+Install the mod with part 1 done before you start the game. World Builder can then show your own vendor on the spot. Their name will not show until part 8.
 
 1. Spawn an **AI > AI Spot** where the vendor should stand. Pick a workspot from `base\workspots\common\ground`: `generic__` files fit normal bodies, and `big__` files fit big ones. `generic__stand_ground__stand_around__01` is a good start.
 2. Turn the spot to face the customer, and leave **Is Infinite** ticked. Set its **Node Ref** to `$/mod/#yourname_fruit_stand_spot`.
