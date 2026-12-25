@@ -55,8 +55,8 @@ Parts 2, 4, 5 and 6 give a file as JSON. To turn one into a game file:
 
 1. In WolvenKit's Project Explorer, open the **raw** folder. Make the folder named in that part.
 2. Save the JSON there, with the name given and `.json` added to the end. `map_pin.journal` is saved as `map_pin.journal.json`, and `en-us.json` as `en-us.json.json`.
-3. Replace every `yourname_fruit_stand` with your own id. In JSON, a path has every `\` written twice.
-4. Right-click the file and choose **Convert from JSON**. The game file appears in the **archive** folder.
+3. Replace every `yourname_fruit_stand` with your own id, and every `yourname-fruit-stand` with your id written with hyphens. In JSON, a path has every `\` written twice.
+4. Right-click the file and choose **Convert from JSON**. The game file appears in the **archive** folder. Right-clicking a folder instead converts every file inside it.
 
 ## 1. The person and the shop
 
@@ -201,9 +201,9 @@ You need two groups, because the map marker must stay loaded wherever V is.
 Install the mod with part 1 done before you start the game. World Builder can then show your own vendor on the spot. Their name will not show until part 8.
 
 1. Spawn an **AI > AI Spot** where the vendor should stand. Pick a workspot from `base\workspots\common\ground`: `generic__` files fit normal bodies, and `big__` files fit big ones. `generic__stand_ground__stand_around__01` is a good start.
-2. Turn the spot to face the customer, and leave **Is Infinite** ticked. Set its **Node Ref** to `$/mod/#yourname_fruit_stand_spot`.
-3. Open the spot's **Previewing Options**. Set **NPC Record** to `Character.yourname_fruit_stand`, then set **NPC Appearance** to the look you used in the `.yaml`. Set the record first, because changing it resets the appearance. A new vendor gets a red triangle that says "Unsupported rig for this record". The preview still works.
-4. Spawn an **AI > Community** in the same place. Leave **Area Type** on **Streamable**. Set **CommunityID (NodeRef)** to `$/mod/#yourname_fruit_stand_community`.
+2. Turn the spot to face the customer, and leave **Is Infinite** ticked. Open **World Node** and set its **Node Ref** to `$/mod/#yourname_fruit_stand_spot`.
+3. Open the spot's **Previewing Options**. Under **NPC Record**, type `Character.yourname_fruit_stand` and choose **Use custom**, because a new vendor is not in the list. Then set **NPC Appearance** to the look you used in the `.yaml`. Set the record first, because changing it resets the appearance. A new vendor gets a red triangle that says "Unsupported rig for this record". The preview still works.
+4. Spawn an **AI > Community - Streamable** in the same place. Leave **Area Type** on **Streamable**. Set **CommunityID (NodeRef)** to `$/mod/#yourname_fruit_stand_community`.
 5. Select the AI Spot and the community in the **Spawned** tab and press **Ctrl+G** to put them in one group. Then select only the AI Spot and press **Add To Community**. If the list of communities is empty, the two are not in the same group. Choose your community, then `+ [Entry]`, `+ [Phase]` and `+ [Period]`. Leave **Marking** empty and **Link Type** on **NodeRef**, then press **Add To Community**.
 6. Select the community and rename what the button made: the entry from `entry_1` to `vendor`, and the phase from `phase_1` to `default`. Then check the rest:
 
@@ -218,13 +218,13 @@ Install the mod with part 1 done before you start the game. World Builder can th
 
 **Group 2: the map marker**
 
-7. Spawn a **Meta > Static Marker** in the same place. Set its **Node Ref** to `$/mod/#yourname_fruit_stand_pin`. Select it alone and press **Ctrl+G** to give it a group of its own.
+7. Spawn a **Meta > Static Marker** in the same place. Open **World Node** and set its **Node Ref** to `$/mod/#yourname_fruit_stand_pin`. Select it alone and press **Ctrl+G** to give it a group of its own.
 
 **Export**
 
-8. Save both groups and add them to the **Export** tab. Set **Project Name** to your id.
+8. Save both groups. In the **Projects** tab, find each one under **No Project** and press **Add to Export**. Then open the **Export** tab and set **Project Name** to your id.
 9. Set **Sector Category** to **AlwaysLoaded** for the marker group. Use **Interior** or **Exterior** for the vendor group.
-10. Press **Full export**. In WolvenKit, choose **File > Import > Import WorldBuilder .json** and pick the exported file.
+10. Press **Full export**. In WolvenKit, choose **File > Import > Import WorldBuilder .json** and pick `yourname_fruit_stand_exported.json`. It is in `bin\x64\plugins\cyber_engine_tweaks\mods\entSpawner\export` in the game folder, or in the same place inside MO2's `overwrite` folder.
 
 The import adds the sectors, `yourname_fruit_stand\all.streamingblock` and `yourname_fruit_stand.xl`. One extra sector, ending in `_always_loaded`, holds the list of who the community spawns. Keep it.
 
@@ -236,23 +236,32 @@ The quickest way to a working scene is to cut down a vanilla one. This uses the 
 
 ### Copy the scene
 
-1. In the Asset Browser, find `base\open_world\vendors\watson\kabuki\wat_kab_junkshop_01\wat_kab_junkshop_01.scene` and add it to your project.
-2. Move it to `yourname_fruit_stand\quest\trade.scene`. Check that no copy is left at the old path, or your mod will change the vanilla shop too.
+1. In the Asset Browser, find `base\open_world\vendors\watson\kabuki\wat_kab_junkshop_01\wat_kab_junkshop_01.scene` and add it to your project. A search finds a second file with the same name under `versions\gold`. Do not use that one.
+2. Select it in the Project Explorer, press **F2** and change the whole path to `yourname_fruit_stand\quest\trade.scene`. Check that no copy is left at the old path, or your mod will change the vanilla shop too.
+
+### Working in the scene file
+
+The graph is for nodes and wires. Everything else is in the **scnSceneResource** tab, which shows the whole file as a tree.
+
+- **Delete an entry:** left-click it first, then right-click and choose **Delete Item in Array/Buffer**. Shift-click selects several.
+- **Empty a list:** select the list and click the red bin in the right pane twice.
+- **Set an id:** `locstringId` and `variantId` open to a field named `ruid`, and `voicetagId` opens to one named `id`. The tree can still show `0` afterwards. The number is saved.
+- **No box to type in:** drag the divider to make the right pane wider.
 
 ### Cut the graph down
 
-3. Open the scene's graph. Keep these four nodes and delete the rest with right-click > **Destroy Node**:
+3. Open the scene's graph. Keep these four nodes and delete the rest with right-click > **Destroy Node**. Drag a box around several to delete them together. The number in brackets is the node's id.
 
-   | Node | Type | What it does |
+   | Node | Shown as | What it does |
    | --- | --- | --- |
-   | 4 | `scnStartNode` | Start |
-   | 5 | `scnChoiceNode` | Shows the prompt |
-   | 6 | `scnSectionNode` | Plays the lines |
-   | 8 | `scnQuestNode` | Opens the shop screen |
+   | 4 | Start | Where the scene begins |
+   | 5 | Choice | Shows the prompt |
+   | 6 | Section | Plays the lines |
+   | 8 | UIManager | Opens the shop screen |
 
-4. Connect them in a loop: **4 > 5 > 6 > 8 > 5**. Leave from the first output of node 5, and enter node 8 through **In**, not `CutDestination`. The way back from 8 to 5 is what lets V trade again.
+4. Connect them in a loop: **4 > 5 > 6 > 8 > 5**. The wires from 6 to 8 and from 8 to 5 are already there, so draw 4 to 5 and 5 to 6. Leave from the first output of node 5, and enter node 8 through **In**, not `CutDestination`. The way back from 8 to 5 is what lets V trade again.
 5. In node 5, delete the second entry in `options`. It is the "Who are you?" question.
-6. In node 6, open `events`. Delete everything except the two `scnDialogLineEvent` entries whose `screenplayLineId` is `1` (V) and `257` (the vendor).
+6. In node 6, open `events`. Delete everything except the two `scnDialogLineEvent` entries whose `screenplayLineId` is `1` (V) and `257` (the vendor). They are entries `1` and `2` in the list.
 
 ### Point it at your vendor
 
@@ -279,7 +288,7 @@ The quickest way to a working scene is to cut down a vanilla one. This uses the 
     - `actors` > 0 > `bodyCinematicAnimSets`
     - `resouresReferences` > `cinematicAnimNames` and `cinematicAnimSets` (the game spells it `resoures`)
     - `debugSymbols` > `sceneEventsDebugSymbols`, `sceneNodesDebugSymbols` and `workspotsDebugSymbols`
-12. In `notablePoints`, delete the entry for node 100.
+12. In `notablePoints`, delete the entry for node 100 if it is still there.
 13. In `screenplayStore`, keep only lines `1` and `257`, and option `2`.
 
 **Keep `lipsyncAnimSets`, `performersDebugSymbols` and every `voicetagId`.** Without them, the game crashes when V speaks.
@@ -303,7 +312,7 @@ Then set these in your scene:
 
 | Where | Field | Value |
 | --- | --- | --- |
-| `screenplayStore` > `lines`, item `1` | `locstringId` | The id |
+| `screenplayStore` > `lines`, item `1` | `locstringId` > `ruid` | The id |
 | | `femaleLipsyncAnimationName` | `f_` and the animation, such as `f_19E16F983B5C5004` |
 | | `maleLipsyncAnimationName` | `m_` and the animation, such as `m_19E16F983B5C5004` |
 | Node 6, event for line `1` | `startTime` | `0` |
@@ -332,7 +341,7 @@ Pick a line with a voice that suits the body.
 | Here is what we have. | `1865123874008223756` | `19E24048145C500C` | `1814` | `1624173162010260748` | `base\localization\en-us\lipsync\base\open_world\vendors\watson\kabuki\wat_kab_foodshop_04\wat_kab_foodshop_04\civ_low_m_99_jap_30.anims` |
 
 1. Set line `257` and its event the same way as V's. The one difference is `startTime`: use V's duration plus `200`, which leaves a short pause.
-2. Set `actors` > 0 > `voicetagId` to the voice tag.
+2. Set `actors` > 0 > `voicetagId` > `id` to the voice tag.
 3. Set `resouresReferences` > `lipsyncAnimSets` > 0 > `asyncRefLipsyncAnimSet` to the mouth file.
 4. Make `yourname_fruit_stand\localization\en-us.lipmap` from this JSON, which moves the vendor's mouth:
 
@@ -406,20 +415,20 @@ In node 6, set `sectionDuration` > `stu` to the last line's `startTime` plus its
 
 ### Choose the prompt
 
-The prompt is `screenplayStore` > `options` > 0 > `locstringId`. It is already set to `1865109678755434496`, "What're you selling?". The id of any other spoken line works too, and the game's own lines are already translated.
+The prompt is `screenplayStore` > `options` > 0 > `locstringId` > `ruid`. It is already set to `1865109678755434496`, "What're you selling?". The id of any other spoken line works too, and the game's own lines are already translated.
 
 To write your own words, make up a random 18-digit number. This is your prompt's id. The example uses `440015064513747210`.
 
-1. Set `locstringId` to your id.
-2. In `locStore` > `vpEntries`, add an entry. Set `content` to your words, and `variantId` to another made-up number. Note the entry's position in the list, counting from 0.
+1. Set that `ruid` to your id.
+2. In `locStore` > `vpEntries`, add an entry. Set `content` to your words, and `variantId` > `ruid` to another made-up number. Note the entry's position in the list, counting from 0. In this scene, the first one you add is `39`.
 3. In `locStore` > `vdEntries`, add an entry with these values:
 
    | Field | Value |
    | --- | --- |
    | `localeId` | `en_us` |
-   | `locstringId` | Your prompt's id |
+   | `locstringId` > `ruid` | Your prompt's id |
    | `signature` > `val` | `3` |
-   | `variantId` | The same number as in step 2 |
+   | `variantId` > `ruid` | The same number as in step 2 |
    | `vpeIndex` | The position from step 2 |
 
 4. Make `yourname_fruit_stand\localization\trade_lines.json`, which holds the words:
@@ -876,7 +885,9 @@ Remove the lines for anything you did not make: `subtitles` without your own pro
 
 ## Test it
 
-Choose **Build > Install** in WolvenKit, start the game and load a save. Check these in order:
+Choose **Build > Install** in WolvenKit, start the game and load a save. **Install** writes to the game folder, so with Mod Organizer 2, choose **Build > Create Zip** and install that zip instead.
+
+Check these in order:
 
 1. The marker is on the map, with the right icon and words.
 2. The vendor is standing at their spot, in the right clothes.
