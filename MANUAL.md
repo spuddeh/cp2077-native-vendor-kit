@@ -114,7 +114,7 @@ Vendors.yourname_fruit_stand:
 
 - `$base` copies a vanilla shopkeeper, who never fights or runs away.
 - `entityTemplatePath` is the body. The game's own shopkeepers are `service__vendor_wa.ent` (woman) and `service__vendor_ma.ent` (man), both in `base\characters\entities\service`.
-- `appearanceName` is one look from that body. Open the `.ent` in WolvenKit and read the names in its `appearances` list.
+- `appearanceName` is one look from that body. Open the `.ent` in WolvenKit, expand its `appearances` list and copy the `name` of the one you want. Each entry has its own `appearanceName` field too, and that is not the one to copy.
 - `vendorID` is what makes this person a shopkeeper.
 
 **The shop**
@@ -202,7 +202,7 @@ Install the mod with part 1 done before you start the game. World Builder can th
 
 1. Spawn an **AI > AI Spot** where the vendor should stand. Pick a workspot from `base\workspots\common\ground`: `generic__` files fit normal bodies, and `big__` files fit big ones. `generic__stand_ground__stand_around__01` is a good start.
 2. Turn the spot to face the customer, and leave **Is Infinite** ticked. Set its **Node Ref** to `$/mod/#yourname_fruit_stand_spot`.
-3. Open the spot's **Previewing Options**. Set **NPC Record** to `Character.yourname_fruit_stand`, then set **NPC Appearance** to the look you used in the `.yaml`. Set the record first, because changing it resets the appearance.
+3. Open the spot's **Previewing Options**. Set **NPC Record** to `Character.yourname_fruit_stand`, then set **NPC Appearance** to the look you used in the `.yaml`. Set the record first, because changing it resets the appearance. A new vendor gets a red triangle that says "Unsupported rig for this record". The preview still works.
 4. Spawn an **AI > Community** in the same place. Leave **Area Type** on **Streamable**. Set **CommunityID (NodeRef)** to `$/mod/#yourname_fruit_stand_community`.
 5. Select the AI Spot and the community in the **Spawned** tab and press **Ctrl+G** to put them in one group. Then select only the AI Spot and press **Add To Community**. If the list of communities is empty, the two are not in the same group. Choose your community, then `+ [Entry]`, `+ [Phase]` and `+ [Period]`. Leave **Marking** empty and **Link Type** on **NodeRef**, then press **Add To Community**.
 6. Select the community and rename what the button made: the entry from `entry_1` to `vendor`, and the phase from `phase_1` to `default`. Then check the rest:
@@ -210,7 +210,7 @@ Install the mod with part 1 done before you start the game. World Builder can th
    | Field | Value |
    | --- | --- |
    | Character record | `Character.yourname_fruit_stand` |
-   | Active On Start | Ticked |
+   | Active On Start | Ticked. Press the cog on the entry to see it. |
    | Appearances | Your look from the `.yaml`. **With an empty list, nobody spawns.** |
    | Hour | `Day`. With only one period, the vendor is there day and night. |
    | Quantity | `1` |
