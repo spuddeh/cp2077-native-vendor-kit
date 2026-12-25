@@ -203,8 +203,8 @@ Install the mod with part 1 done before you start the game. World Builder can th
 1. Spawn an **AI > AI Spot** where the vendor should stand. Pick a workspot from `base\workspots\common\ground`: `generic__` files fit normal bodies, and `big__` files fit big ones. `generic__stand_ground__stand_around__01` is a good start.
 2. Turn the spot to face the customer, and leave **Is Infinite** ticked. Set its **Node Ref** to `$/mod/#yourname_fruit_stand_spot`.
 3. Open the spot's **Previewing Options**. Set **NPC Record** to `Character.yourname_fruit_stand`, then set **NPC Appearance** to the look you used in the `.yaml`. Set the record first, because changing it resets the appearance.
-4. Spawn an **AI > Community** in the same place, in the same group. Leave **Area Type** on **Streamable**. Set **CommunityID (NodeRef)** to `$/mod/#yourname_fruit_stand_community`.
-5. Select the AI Spot again and press **Add To Community**. Choose your community, then `+ [Entry]`, `+ [Phase]` and `+ [Period]`. Leave **Marking** empty and **Link Type** on **NodeRef**, then press **Add To Community**.
+4. Spawn an **AI > Community** in the same place. Leave **Area Type** on **Streamable**. Set **CommunityID (NodeRef)** to `$/mod/#yourname_fruit_stand_community`.
+5. Select the AI Spot and the community in the **Spawned** tab and press **Ctrl+G** to put them in one group. Then select only the AI Spot and press **Add To Community**. If the list of communities is empty, the two are not in the same group. Choose your community, then `+ [Entry]`, `+ [Phase]` and `+ [Period]`. Leave **Marking** empty and **Link Type** on **NodeRef**, then press **Add To Community**.
 6. Select the community and rename what the button made: the entry from `entry_1` to `vendor`, and the phase from `phase_1` to `default`. Then check the rest:
 
    | Field | Value |
@@ -218,7 +218,7 @@ Install the mod with part 1 done before you start the game. World Builder can th
 
 **Group 2: the map marker**
 
-7. Spawn a **Meta > Static Marker** in a separate group, in the same place. Set its **Node Ref** to `$/mod/#yourname_fruit_stand_pin`.
+7. Spawn a **Meta > Static Marker** in the same place. Set its **Node Ref** to `$/mod/#yourname_fruit_stand_pin`. Select it alone and press **Ctrl+G** to give it a group of its own.
 
 **Export**
 
