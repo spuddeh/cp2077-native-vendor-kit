@@ -5,6 +5,7 @@ Character.yourname_fruit_stand:
   $base: Character.wat_kab_junkshop_01
   entityTemplatePath: base\characters\entities\service\service__vendor_wa.ent
   appearanceName: vendors_wa_vendor_wa_01
+  affiliation: Factions.Civilian
   displayName: LocKey#yourname-fruit-stand-name
   fullDisplayName: LocKey#yourname-fruit-stand-name
   vendorID: Vendors.yourname_fruit_stand

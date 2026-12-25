@@ -1,6 +1,6 @@
 // Native Vendor Kit: writes a complete vendor into the open WolvenKit project.
 // Requires WolvenKit 10 or newer (game 2.5 or newer). README.md is the guide.
-// @version 0.2.0
+// @version 0.3.0
 
 //////////////// Your vendor //////////////////
 
@@ -19,6 +19,9 @@ const VENDOR = {
 	entity: "base\\characters\\entities\\service\\service__vendor_wa.ent",
 	appearance: "vendors_wa_vendor_wa_01",
 
+	// The faction the scanner shows, such as Civilian, Animals, TheMox or Zetatech.
+	faction: "Civilian",
+
 	// What the vendor does while waiting. "generic__" fits normal bodies, "big__" fits big ones.
 	workspot: "base\\workspots\\common\\ground\\generic__stand_ground__stand_around__01.workspot",
 
@@ -35,7 +38,7 @@ const VENDOR = {
 	vendorLine: { id: "1979357078392983552", scene: "base\\open_world\\vendors\\watson\\northside\\wat_nid_foodshop_02\\wat_nid_foodshop_02.scene" },
 
 	// The map marker. null for no marker.
-	// icon: Bar, BlackMarket, Clothes, Food, Guns, Junk, Meds or Tech.
+	// icon: Autofixer, Bar, BlackMarket, Clothes, Food, Guns, Junk, Meds, Melee, Netrunner or Tech.
 	// title and description: your own words, or null to keep the game's words for that icon.
 	mapMarker: {
 		icon: "Food",
@@ -51,6 +54,8 @@ const VENDOR = {
 	restockHours: 24,
 
 	// The shelf. count is exact; min and max roll a new number at each restock.
+	// Or one existing shop's id, such as stock: "Vendors.wbr_hil_clothingshop_01", to sell what
+	// that shop sells. The money is then that shop's too, and the money setting is not used.
 	stock: [
 		{ item: "Items.GoodQualityFood1", count: 10 },
 		{ item: "Items.GoodQualityDrink3", count: 5 },
@@ -64,6 +69,7 @@ import * as Logger from 'Logger.wscript';
 
 const TYPES = ["Armorsmith", "Clothing", "Food", "Gunsmith", "Junk", "Kiosk", "Market", "Medical", "TechJunk"]
 const ICONS = {
+	Autofixer: "Zzz01_CarForPurchaseVariant",
 	Bar: "ServicePointBarVariant",
 	BlackMarket: "Zzz14_ServicePointBlackMarketVariant",
 	Clothes: "ServicePointClothesVariant",
@@ -71,6 +77,8 @@ const ICONS = {
 	Guns: "ServicePointGunsVariant",
 	Junk: "ServicePointJunkVariant",
 	Meds: "ServicePointMedsVariant",
+	Melee: "ServicePointMeleeTrainerVariant",
+	Netrunner: "ServicePointNetTrainerVariant",
 	Tech: "ServicePointTechVariant",
 }
 
@@ -82,7 +90,10 @@ const LINE_GAP = 200
 const ENTRY = "vendor"
 const PHASE = "default"
 const START = "start"
-const STREAMING = { primary: 400, secondary: 340 }
+// World Builder's default ranges, in metres.
+const NODE_RANGE = { primary: 100, secondary: 85 }
+const COMMUNITY_RANGE = { primary: 200, secondary: 170 }
+const SECTOR_EXTENT = { x: 150, y: 150, z: 100 }
 const LOGIC_FLAGS = "FLAG_AllowForceStreamIn, FLAG_Building"
 const SPOT_FLAGS = LOGIC_FLAGS + ", FLAG_Culling_IsCullable, FLAG_Culling_IsForceCulledNearPeripheral, FLAG_FallbackDrop"
 
@@ -189,15 +200,15 @@ const sectorFile = (category, nodes) => toFile({
 
 // The vendor's place: the community that spawns them and the spot they stand on.
 const placeSector = (v) => {
-	const common = { position: v.position, orientation: rotation(v.position.yaw), named: true, ...STREAMING }
+	const common = { position: v.position, orientation: rotation(v.position.yaw), named: true }
 	return sectorFile("Exterior", [
 		{
-			...common, ref: v.refs.community, flags: "FLAG_AllowForceStreamIn",
+			...common, ...COMMUNITY_RANGE, ref: v.refs.community, flags: "FLAG_AllowForceStreamIn",
 			data: {
 				$type: "worldCompiledCommunityAreaNode_Streamable",
 				debugName: cname(v.id + " community"),
 				sourceObjectId: { $type: "entEntityID", hash: hashNodeRef(v.refs.community) },
-				streamingDistance: STREAMING.primary,
+				streamingDistance: COMMUNITY_RANGE.primary,
 				area: handle({
 					$type: "communityArea",
 					entriesData: [{
@@ -218,7 +229,7 @@ const placeSector = (v) => {
 			},
 		},
 		{
-			...common, ref: v.refs.spot, flags: SPOT_FLAGS,
+			...common, ...NODE_RANGE, ref: v.refs.spot, flags: SPOT_FLAGS,
 			data: {
 				$type: "worldAISpotNode",
 				debugName: cname(v.id + " spot"),
@@ -296,7 +307,7 @@ const registrySector = (v) => {
 	if (v.mapMarker) {
 		nodes.push({
 			ref: v.refs.pin, named: true, flags: LOGIC_FLAGS,
-			position: v.position, orientation: rotation(v.position.yaw), ...STREAMING,
+			position: v.position, orientation: rotation(v.position.yaw), ...NODE_RANGE,
 			data: { $type: "worldStaticMarkerNode", debugName: cname(v.id + " pin"), isEnabled: 1 },
 		})
 	}
@@ -317,7 +328,11 @@ const blockFile = (v) => {
 			Min: { ...vector("Vector4", min), W: 3.40282347e+38 },
 		},
 	})
-	const shift = (sign) => ({ x: v.position.x + sign * 500, y: v.position.y + sign * 500, z: v.position.z + sign * 400 })
+	const shift = (sign) => ({
+		x: v.position.x + sign * SECTOR_EXTENT.x,
+		y: v.position.y + sign * SECTOR_EXTENT.y,
+		z: v.position.z + sign * SECTOR_EXTENT.z,
+	})
 	const far = 99999
 	return toFile({
 		$type: "worldStreamingBlock",
@@ -529,6 +544,7 @@ const lipmapFile = (v) => toFile({
 // Text files
 
 const tweakFile = (v) => {
+	const copiesShop = typeof v.stock === "string"
 	const row = (item, amount) => {
 		const type = amount.count !== undefined ? "Constant" : "Random"
 		const numbers = amount.count !== undefined
@@ -552,20 +568,23 @@ const tweakFile = (v) => {
 		"  $base: Character.wat_kab_junkshop_01",
 		"  entityTemplatePath: " + v.entity,
 		"  appearanceName: " + v.appearance,
+		"  affiliation: Factions." + v.faction,
 		"  displayName: LocKey#" + v.texts.name.key,
 		"  fullDisplayName: LocKey#" + v.texts.name.key,
 		"  vendorID: " + v.records.vendor,
 		"",
 		"# What the shop is and what it sells.",
 		v.records.vendor + ":",
-		"  $base: Vendors.Foodshop",
+		"  $base: " + (copiesShop ? v.stock : "Vendors.Foodshop"),
 		"  vendorType: VendorType." + v.type,
 		"  localizedName: LocKey#" + v.texts.name.key,
 		"  inGameTimeToRestock: " + v.restockHours * 3600,
 		...(v.buysFromPlayer ? [] : ["  customerInverseFilterTags: [NoSell]"]),
-		"  itemStock:",
-		...row("Items.money", { count: v.money }),
-		...v.stock.flatMap((entry) => row(entry.item, entry)),
+		...(copiesShop ? [] : [
+			"  itemStock:",
+			...row("Items.money", { count: v.money }),
+			...v.stock.flatMap((entry) => row(entry.item, entry)),
+		]),
 		"",
 	].join("\n")
 }
@@ -709,6 +728,9 @@ const check = (v) => {
 			}
 		}
 	}
+	if (!isText(v.faction)) {
+		errors.push("faction is empty")
+	}
 	if (!isCount(v.money)) {
 		errors.push("money must be a whole number, 0 or more")
 	}
@@ -718,24 +740,34 @@ const check = (v) => {
 	if (!isNumber(v.restockHours) || v.restockHours <= 0) {
 		errors.push("restockHours must be more than 0")
 	}
-	if (!Array.isArray(v.stock) || v.stock.length === 0) {
+	if (typeof v.stock === "string") {
+		if (!/^Vendors\.\w+$/.test(v.stock)) {
+			errors.push('stock "' + v.stock + '" is not a shop id, such as "Vendors.wbr_hil_clothingshop_01"')
+		}
+	} else if (!Array.isArray(v.stock) || v.stock.length === 0) {
 		errors.push("stock is empty")
 	}
 
-	// Mod-made items and files are not in WolvenKit's copy of the game, so a miss there is only a warning.
-	const canCheckItems = Boolean(wkit.GetRecord("Items.money"))
+	// Mod-made records and files are not in WolvenKit's copy of the game, so a miss there is only a warning.
+	const canCheckRecords = Boolean(wkit.GetRecord("Items.money"))
+	if (canCheckRecords && isText(v.faction) && !wkit.GetRecord("Factions." + v.faction)) {
+		warnings.push('faction "' + v.faction + '" is not in the base game. Check the spelling, unless a mod adds it')
+	}
+	if (canCheckRecords && typeof v.stock === "string" && !wkit.GetRecord(v.stock)) {
+		warnings.push("stock " + v.stock + ": not a base game shop. Check the spelling, unless a mod adds it")
+	}
 	for (const entry of Array.isArray(v.stock) ? v.stock : []) {
 		const exact = isCount(entry.count) && entry.count > 0 && entry.min === undefined && entry.max === undefined
 		const random = entry.count === undefined && isCount(entry.min) && isCount(entry.max) && entry.min <= entry.max && entry.max > 0
 		if (!exact && !random) {
 			errors.push("stock " + entry.item + ": give count, or min and max")
 		}
-		if (canCheckItems && !wkit.GetRecord(entry.item)) {
+		if (canCheckRecords && !wkit.GetRecord(entry.item)) {
 			warnings.push("stock " + entry.item + ": not a base game item. Check the spelling, unless a mod adds it")
 		}
 	}
-	if (!canCheckItems) {
-		warnings.push("WolvenKit has no TweakDB loaded, so item names were not checked")
+	if (!canCheckRecords) {
+		warnings.push("WolvenKit has no TweakDB loaded, so item, shop and faction names were not checked")
 	}
 
 	if (!wkit.FileExistsInArchive(v.workspot)) {

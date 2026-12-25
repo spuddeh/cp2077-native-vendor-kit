@@ -37,6 +37,7 @@ For a second vendor, change `id` and the rest, then run it again. Each `id` gets
 | `name` | The name players see. |
 | `position` | Where they stand and which way they face. |
 | `entity`, `appearance` | The body, and one look from that body's own list. |
+| `faction` | The faction the scanner shows. |
 | `workspot` | The animation they play while waiting. |
 | `type` | The kind of shop. |
 | `prompt` | The words on the button that opens the shop. |
@@ -46,7 +47,7 @@ For a second vendor, change `id` and the rest, then run it again. Each `id` gets
 | `money` | Eddies they have to spend on V's items. |
 | `buysFromPlayer` | `false` makes a shop that only sells. |
 | `restockHours` | In-game hours before the shelf refills. |
-| `stock` | What they sell. `count` is exact. `min` and `max` roll a number at each restock. |
+| `stock` | What they sell. `count` is exact. `min` and `max` roll a number at each restock. An existing shop's id copies that shop. |
 
 **Picking a look.** These two bodies are the game's own shopkeepers, with dozens of looks each:
 
@@ -55,17 +56,25 @@ For a second vendor, change `id` and the rest, then run it again. Each `id` gets
 
 To see a body's looks, type any wrong name in `appearance` and run the script. The error lists every one.
 
+**Using a character of your own.** Make them with the wiki's [custom NPC guide](https://wiki.redmodding.org/cyberpunk-2077-modding/modding-guides/npcs/npv-v-as-custom-npc), then put their `.ent` and look in `entity` and `appearance`. The script warns that it cannot check a file outside the base game.
+
+**Picking a faction.** Some to try are `Animals`, `Civilian`, `TheMox`, `TygerClaws` and `Zetatech`. Search for `Factions.` in WolvenKit's **Tweak Browser** to see them all, and leave `Factions.` out of the setting.
+
 **Picking an animation.** Look in `base\workspots\common\ground` in the Asset Browser. `generic__` files fit normal bodies and `big__` files fit big ones. Some to try:
 
 - `generic__stand_ground__stand_around__01`
 - `generic__stand_ground_arms_crossed__stand_around__02`
 - `big__stand_ground__stand_around__02`
 
+**Finding item ids.** Search for `Items.` in WolvenKit's **Tweak Browser**, or use one of the lists on the wiki's [Equipment Databases](https://wiki.redmodding.org/cyberpunk-2077-modding/for-mod-creators-theory/references-lists-and-overviews/equipment/equipment-databases) page. Items added by a mod work too, but players then need that mod.
+
+**Selling what an existing shop sells.** Put that shop's id in `stock` instead of a list, such as `stock: "Vendors.wbr_hil_clothingshop_01"`. Your vendor then has that shop's items and money, and `money` is not used. The wiki lists every [vendor id](https://wiki.redmodding.org/cyberpunk-2077-modding/for-mod-creators-theory/references-lists-and-overviews/cheat-sheet-tweak-ids/cheat-sheet-vendor-ids).
+
 **Picking the lines.** [LINES.md](LINES.md) has 60 recorded lines ready to copy, and shows how to use any other line in the game. The two lines play one after the other, then the shop opens. With both set to `null`, the shop opens straight away.
 
 **Writing the prompt.** Your own words show the same in every language. To use the game's own translated text, put a game line's id there instead: `"1865109678755434496"` is "What're you selling?".
 
-**Customising the map marker.** `icon` is one of `Bar`, `BlackMarket`, `Clothes`, `Food`, `Guns`, `Junk`, `Meds` or `Tech`. `title` and `description` are your own words for the map's tooltip. Set both to `null` to keep the game's words, and players will not need redscript.
+**Customising the map marker.** `icon` is one of `Autofixer`, `Bar`, `BlackMarket`, `Clothes`, `Food`, `Guns`, `Junk`, `Meds`, `Melee`, `Netrunner` or `Tech`. `title` and `description` are your own words for the map's tooltip. Set both to `null` to keep the game's words, and players will not need redscript. The game's words for `Autofixer` are about buying vehicles, so write your own for that one.
 
 **In the settings, write every `\` in a path twice**, as the examples do.
 

@@ -68,6 +68,7 @@ Character.yourname_fruit_stand:
   $base: Character.wat_kab_junkshop_01
   entityTemplatePath: base\characters\entities\service\service__vendor_wa.ent
   appearanceName: vendors_wa_vendor_wa_01
+  affiliation: Factions.Civilian
   displayName: LocKey#yourname-fruit-stand-name
   fullDisplayName: LocKey#yourname-fruit-stand-name
   vendorID: Vendors.yourname_fruit_stand
@@ -115,7 +116,9 @@ Vendors.yourname_fruit_stand:
 - `$base` copies a vanilla shopkeeper, who never fights or runs away.
 - `entityTemplatePath` is the body. The game's own shopkeepers are `service__vendor_wa.ent` (woman) and `service__vendor_ma.ent` (man), both in `base\characters\entities\service`.
 - `appearanceName` is one look from that body. Open the `.ent` in WolvenKit, expand its `appearances` list and copy the `name` of the one you want. Each entry has its own `appearanceName` field too, and that is not the one to copy.
+- `affiliation` is the faction the scanner shows, such as `Factions.Animals`, `Factions.TheMox` or `Factions.Zetatech`. Search for `Factions.` in WolvenKit's **Tweak Browser** to see them all.
 - `vendorID` is what makes this person a shopkeeper.
+- To use a character of your own, make them with the wiki's [custom NPC guide](https://wiki.redmodding.org/cyberpunk-2077-modding/modding-guides/npcs/npv-v-as-custom-npc), then put their `.ent` and appearance here.
 
 **The shop**
 
@@ -125,6 +128,18 @@ Vendors.yourname_fruit_stand:
 | `inGameTimeToRestock` | Seconds of game time. `86400` is one day. |
 | `Items.money` | The eddies the vendor has to spend. |
 | `itemStock` | One block per item. `gamedataConstantStatModifier_Record` with `value` is an exact number. `gamedataRandomStatModifier_Record` with `min` and `max` rolls a new number at each restock. |
+
+**Finding item ids.** Search for `Items.` in WolvenKit's **Tweak Browser**, or use one of the lists on the wiki's [Equipment Databases](https://wiki.redmodding.org/cyberpunk-2077-modding/for-mod-creators-theory/references-lists-and-overviews/equipment/equipment-databases) page. Items added by a mod work too, but players then need that mod.
+
+**Selling what an existing shop sells.** Put that shop after `$base` in place of `Vendors.Foodshop`, and delete `itemStock` with everything under it. Your vendor then has that shop's items and money. The wiki lists every [vendor id](https://wiki.redmodding.org/cyberpunk-2077-modding/for-mod-creators-theory/references-lists-and-overviews/cheat-sheet-tweak-ids/cheat-sheet-vendor-ids):
+
+```yaml
+Vendors.yourname_fruit_stand:
+  $base: Vendors.wbr_hil_clothingshop_01
+  vendorType: VendorType.Clothing
+  localizedName: LocKey#yourname-fruit-stand-name
+  inGameTimeToRestock: 86400
+```
 
 For a shop that sells but never buys, add this line to the shop:
 
@@ -192,7 +207,7 @@ Each `secondaryKey` is a name you make up, and `femaleVariant` is the text. The 
 
 ## 3. The place
 
-This part is done in game with World Builder. The wiki explains [AI spots](https://wiki.redmodding.org/cyberpunk-2077-modding/modding-guides/world-editing/ai-and-npcs/placing-aispot-nodes.md), [communities](https://wiki.redmodding.org/cyberpunk-2077-modding/modding-guides/world-editing/ai-and-npcs/creating-communities.md) and [exporting](https://wiki.redmodding.org/cyberpunk-2077-modding/modding-guides/world-editing/object-spawner/exporting-from-object-spawner.md) in more detail.
+This part is done in game with World Builder. The wiki explains [AI spots](https://wiki.redmodding.org/cyberpunk-2077-modding/modding-guides/world-editing/ai-and-npcs/placing-aispot-nodes), [communities](https://wiki.redmodding.org/cyberpunk-2077-modding/modding-guides/world-editing/ai-and-npcs/creating-communities) and [exporting](https://wiki.redmodding.org/cyberpunk-2077-modding/modding-guides/world-editing/object-spawner/exporting-from-object-spawner) in more detail.
 
 You need two groups, because the map marker must stay loaded wherever V is.
 
@@ -606,9 +621,12 @@ Change `variant` to choose the icon:
 | Food | `ServicePointFoodVariant` | Title only |
 | Guns | `ServicePointGunsVariant` | Title only |
 | Medicine | `ServicePointMedsVariant` | Title only |
+| Melee weapons | `ServicePointMeleeTrainerVariant` | Title only |
 | Junk | `ServicePointJunkVariant` | Both |
 | Tech | `ServicePointTechVariant` | Both |
 | Black market | `Zzz14_ServicePointBlackMarketVariant` | Both |
+| Netrunner | `ServicePointNetTrainerVariant` | Both |
+| Autofixer | `Zzz01_CarForPurchaseVariant` | About buying vehicles, so write your own |
 
 The folder names `points_of_interest` and `service_points` must stay as they are. ArchiveXL uses them to add your marker to the game's own list of shops.
 
