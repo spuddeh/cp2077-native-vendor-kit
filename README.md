@@ -129,3 +129,11 @@ Running the script again overwrites its files, including changes you made by han
 ## Example
 
 `example` holds the vendor from the settings the script comes with, ready to install as a mod. She sells fruit from behind the front counter of the Juice Bar in West Wind Estate, Pacifica, facing the street. The bar is part of the [Juice](https://www.nexusmods.com/cyberpunk2077/mods/34245) mod, so install that too. Her marker has its own words, so the example also needs redscript.
+
+## License
+
+Licensed under the [MIT License](LICENSE). Use, change and share this kit, including in your own mods. Keep the licence notice with any copy. The vendors you make with it are yours, and need no notice.
+
+Not affiliated with or endorsed by CD PROJEKT RED.
+
+This project was developed with the assistance of an LLM. All in-game testing and code validation was performed by a human. No rogue AIs were permitted through the Blackwall.
