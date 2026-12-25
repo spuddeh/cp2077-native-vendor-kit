@@ -286,36 +286,55 @@ The quickest way to a working scene is to cut down a vanilla one. This uses the 
 
 ### Choose what V says
 
-Any line V has recorded will work. [LINES.md](LINES.md) lists 60 shop lines with their ids and scenes, and the [journal archive](https://spuddeh.github.io/cp2077-journal-archive/) can search the rest.
+Pick one of these recorded lines:
 
-Open the scene the line comes from and read two things:
-
-- In `screenplayStore` > `lines`, find the entry whose `locstringId` is the line's id. Note its `itemId` and its two lipsync animation names.
-- In the scene's section nodes, find the `scnDialogLineEvent` whose `screenplayLineId` is that `itemId`. Note its `duration`. A line with a duration of `0` is never played there, so pick another.
+| Line | Id | Animation | Duration |
+| --- | --- | --- | --- |
+| What do you sell? | `1783753881832673284` | `18C12AB46D5C5004` | `764` |
+| Show me what you got. | `5098784720208949248` | `46C285B0423E7000` | `1990` |
+| Mind if I browse? | `5101694484215656448` | `46CCDC1A7C3E7000` | `1930` |
+| Got anything tasty and quick? | `1864894420329713668` | `19E16F983B5C5004` | `1845` |
+| What's on the menu? | `1824275188568436736` | `1951209E5B2E3000` | `1558` |
+| Need some firepower. | `2019866339292131340` | `1C0801BBDF46B00C` | `1375` |
+| Got any nice threads for me? | `1914297443753414656` | `1A90F361F95C5000` | `2142` |
+| Wanna stock up on some meds. | `1740407374428479488` | `18272B493547A000` | `2283` |
 
 Then set these in your scene:
 
 | Where | Field | Value |
 | --- | --- | --- |
-| `screenplayStore` > `lines`, item `1` | `locstringId` | The line's id |
-| | `femaleLipsyncAnimationName`, `maleLipsyncAnimationName` | The two names |
+| `screenplayStore` > `lines`, item `1` | `locstringId` | The id |
+| | `femaleLipsyncAnimationName` | `f_` and the animation, such as `f_19E16F983B5C5004` |
+| | `maleLipsyncAnimationName` | `m_` and the animation, such as `m_19E16F983B5C5004` |
 | Node 6, event for line `1` | `startTime` | `0` |
 | | `duration` | The duration |
 
 ### Choose what the vendor answers
 
-Set line `257` and its event the same way, with one difference: `startTime` is V's duration plus `200`, which leaves a short pause.
+Pick a line with a voice that suits the body.
 
-The vendor also needs the right voice. In the scene the line comes from, find the speaker in `actors`. Copy their `voicetagId` to `actors` > 0 > `voicetagId` in yours.
+**Woman's voice**
 
-Next, make their mouth move:
+| Line | Id | Animation | Duration | Voice tag | Mouth file |
+| --- | --- | --- | --- | --- | --- |
+| Uh-huh. What'll ya have? | `1979357078392983552` | `1B7816C69544D000` | `1748` | `1624173162027037172` | `base\localization\en-us\lipsync\base\open_world\vendors\watson\northside\wat_nid_foodshop_02\wat_nid_foodshop_02\gang_mls_f_05_enus_30.anims` |
+| I'm sure we can find you something. | `1935671435020644364` | `1ADCE2EA1E46B00C` | `2894` | `1624173162010260900` | `base\localization\en-us\lipsync\base\open_world\vendors\badlands\inland_avenue_se1\bls_ina_se1_gunsmith_02\bls_ina_se1_gunsmith_02\civ_mid_f_38_afam_30.anims` |
+| Look no further. I've got you covered. | `1828465168141955072` | `19600361FF46B000` | `2541` | `1624173162010259824` | `base\localization\en-us\lipsync\base\open_world\vendors\santo_domingo\rancho_coronado\std_rcr_gunsmith_01\std_rcr_gunsmith_01\civ_low_f_107_bra_25.anims` |
+| Of course, welcome back. Feel free, have a look around. | `1974690729720860672` | `1B6782C19E44D000` | `3349` | `1624173162010260960` | `base\localization\en-us\lipsync\base\open_world\vendors\santo_domingo\rancho_coronado\std_rcr_clothingshop_01\std_rcr_clothingshop_01\civ_mid_f_53_chn_30.anims` |
 
-1. Open **Tools > Hash Tool** and paste in the path of the scene the line comes from. Copy the depot path hash.
-2. Add `base\localization\en-us.lipmap` to your project, open it, and find that hash in `scenePaths`. Note its position in the list.
-3. Go to the same position in `sceneEntries`. Find the vendor's voice tag in `actorVoiceTags`, then copy the `.anims` path at the same position in `animSets`.
-4. **Delete that lipmap from your project.** Leaving it in would replace the game's own.
-5. In your scene, paste the `.anims` path into `resouresReferences` > `lipsyncAnimSets` > 0 > `asyncRefLipsyncAnimSet`.
-6. Make `yourname_fruit_stand\localization\en-us.lipmap` from this JSON:
+**Man's voice**
+
+| Line | Id | Animation | Duration | Voice tag | Mouth file |
+| --- | --- | --- | --- | --- | --- |
+| What can I get you? | `1895150164235403264` | `1A4CED088F464000` | `1837` | `1624173162010260748` | `base\localization\en-us\lipsync\base\open_world\vendors\watson\kabuki\wat_kab_foodshop_04\wat_kab_foodshop_04\civ_low_m_99_jap_30.anims` |
+| Can I get you anything? | `2239056915969785856` | `1F12BA66EC42C000` | `1530` | `1624173162027037464` | `base\localization\en-us\lipsync\base\open_world\vendors\heywood\vista_del_rey\hey_rey_foodshop_01\elcoyote_barman_default\gang_val_m_13_mex_40.anims` |
+| Sure. Take all the time you need. | `1751768568268140552` | `184F883B48513008` | `2660` | `1624173162010260272` | `base\localization\en-us\lipsync\base\open_world\vendors\heywood\glen\hey_gle_gunsmith_01\hey_gle_gunsmith_01\civ_low_m_05_enus_40.anims` |
+| Here is what we have. | `1865123874008223756` | `19E24048145C500C` | `1814` | `1624173162010260748` | `base\localization\en-us\lipsync\base\open_world\vendors\watson\kabuki\wat_kab_foodshop_04\wat_kab_foodshop_04\civ_low_m_99_jap_30.anims` |
+
+1. Set line `257` and its event the same way as V's. The one difference is `startTime`: use V's duration plus `200`, which leaves a short pause.
+2. Set `actors` > 0 > `voicetagId` to the voice tag.
+3. Set `resouresReferences` > `lipsyncAnimSets` > 0 > `asyncRefLipsyncAnimSet` to the mouth file.
+4. Make `yourname_fruit_stand\localization\en-us.lipmap` from this JSON, which moves the vendor's mouth:
 
 ```json
 {
@@ -357,10 +376,27 @@ Next, make their mouth move:
 
 | Field | Value |
 | --- | --- |
-| `actorVoiceTags` | The vendor's voice tag |
-| `animSets` | The `.anims` path from step 3 |
-| `scenePaths` | The hash of **your** scene's path, `yourname_fruit_stand\quest\trade.scene` |
+| `actorVoiceTags` | The voice tag |
+| `animSets` | The mouth file |
+| `scenePaths` | The hash of your scene's path, `yourname_fruit_stand\quest\trade.scene` |
 | `scenePreviewPaths` | The hash of the same path ending in `.scenepreview` |
+
+To get a hash, open **Tools > Hash Tool**, paste in the path and copy the depot path hash.
+
+### Use a different line
+
+Any recorded line works, but you have to look up its values. The other shops in `base\open_world\vendors` are a good place to look. Open the `.scene` the line comes from, then find:
+
+- **Id and animation:** `screenplayStore` > `lines`. Note the line's `itemId` too.
+- **Duration:** the `scnDialogLineEvent` in a section node whose `screenplayLineId` is that `itemId`. If it is `0`, the line is never played there, so pick another.
+- **Voice tag:** the speaker's `voicetagId` in `actors`. V's lines do not need it.
+
+A vendor's line also needs its mouth file:
+
+1. Get the hash of that scene's path from the Hash Tool.
+2. Add `base\localization\en-us.lipmap` to your project, open it, and find the hash in `scenePaths`. Note its position in the list.
+3. Go to the same position in `sceneEntries`. Find the voice tag in `actorVoiceTags`, then copy the path at the same position in `animSets`.
+4. **Delete that lipmap from your project.** Leaving it in would replace the game's own.
 
 ### Set the length
 
