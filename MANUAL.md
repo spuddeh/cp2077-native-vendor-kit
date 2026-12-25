@@ -51,11 +51,11 @@ Never change the id after release. Players would get a new vendor with new stock
 
 ### Making a file from JSON
 
-Parts 2, 4, 5 and 6 give a file as JSON. To turn one into a game file:
+Parts 2, 4, 5 and 6 each give you JSON to copy, and the path of the game file to make from it. For example, part 2 asks for `yourname_fruit_stand\localization\en-us.json`. To make that file:
 
-1. In WolvenKit's Project Explorer, open the **raw** folder. Make the folder named in that part.
-2. Save the JSON there, with the name given and `.json` added to the end. `map_pin.journal` is saved as `map_pin.journal.json`, and `en-us.json` as `en-us.json.json`.
-3. Replace every `yourname_fruit_stand` with your own id, and every `yourname-fruit-stand` with your id written with hyphens. In JSON, a path has every `\` written twice.
+1. In WolvenKit's Project Explorer, open the **raw** folder. Inside it, make a folder named `yourname_fruit_stand`, and inside that, one named `localization`.
+2. In the `localization` folder, make a text file named `en-us.json.json` and paste the JSON into it. The name is always the game file's name with `.json` added to the end, so `map_pin.journal` is saved as `map_pin.journal.json`.
+3. Replace every `yourname_fruit_stand` with your own id, in the folder name as well as the JSON. Replace every `yourname-fruit-stand` with your id written with hyphens. In JSON, a path has every `\` written twice.
 4. Right-click the file and choose **Convert from JSON**. The game file appears in the **archive** folder. Right-clicking a folder instead converts every file inside it.
 
 ## 1. The person and the shop
